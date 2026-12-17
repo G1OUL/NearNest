@@ -898,3 +898,16 @@ section:not(#feed) {
     font-size: 13px;
   }
 }
+.demoNote {
+  text-align: center;
+  padding-top: 12px;
+  font-size: 13px;
+  color: #58536a;
+}
+.demoNote button {
+  font-weight: 650;
+  color: var(--v);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  margin-left: 5px;
+}

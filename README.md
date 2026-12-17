@@ -1,5 +1,11 @@
 ﻿# NearNest
 
+[Open the interactive demo](https://g1oul.github.io/NearNest/)
+
+GitHub Pages runs a browser-only sample marketplace. Use fictional information. Choose Switch account to see both sides of a booking. Changes stay in this browser and are not shared with other visitors. There is no SMS or payment processing in this demo. Clear site data to reset it.
+
+The Pages workflow builds with npm run build:pages and tests the /NearNest/ path using Chrome. The default npm run build still targets the Node server. Both builds use marketplace.mjs for business rules.
+
 Your Neighbourhood. Your People. Your Opportunities.
 
 ## Run locally

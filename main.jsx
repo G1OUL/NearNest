@@ -60,7 +60,10 @@ const read = (f) =>
     r.onerror = no;
     r.readAsDataURL(f);
   });
+const pages = import.meta.env.MODE === "pages";
+const asset = (name) => import.meta.env.BASE_URL + name;
 async function api(path, body) {
+  if (pages) return (await import("./pages-demo.js")).demoApi(path, body);
   let r = await fetch(
     "/api/" + path,
     body
@@ -205,7 +208,12 @@ function App() {
   async function refresh(first = false) {
     let n = ++rev.current,
       r = await api("state");
-    if (first && r.demo && !r.me && !localStorage.signedOut) {
+    if (
+      first &&
+      r.demo &&
+      !r.me &&
+      (pages ? !r.signedOut : !localStorage.signedOut)
+    ) {
       await api("auth", { account: 1 });
       r = await api("state");
     }
@@ -213,10 +221,18 @@ function App() {
   }
   effect(() => {
     refresh(true).catch((e) => fail(e.message));
-    let t = setInterval(() => {
-      if (!document.hidden) refresh().catch(() => {});
-    }, 3500);
-    return () => clearInterval(t);
+    let t = setInterval(
+      () => {
+        if (!document.hidden) refresh().catch(() => {});
+      },
+      pages ? 60000 : 3500,
+    );
+    const onFocus = () => refresh().catch((e) => fail(e.message));
+    if (pages) window.addEventListener("focus", onFocus);
+    return () => {
+      clearInterval(t);
+      window.removeEventListener("focus", onFocus);
+    };
   }, []);
   effect(() => {
     fail("");
@@ -261,7 +277,7 @@ function App() {
           mobile(args.phone);
           return;
         }
-        localStorage.signedOut = "yes";
+        if (!pages) localStorage.signedOut = "yes";
         stage({});
         mobile("");
         nav("Home");
@@ -300,13 +316,30 @@ function App() {
       {error}
     </p>
   );
-  if (!d) return <center>{msg || "Loading NearNest…"}</center>;
+  if (!d)
+    return (
+      <main className="login" role="status">
+        {msg ? (
+          <>
+            {msg}
+            <button
+              className="primary"
+              onClick={() => window.location.reload()}
+            >
+              Reload NearNest
+            </button>
+          </>
+        ) : (
+          "Loading NearNest…"
+        )}
+      </main>
+    );
   const { me, places, categories } = d,
     place = (id) => places.find((p) => p.id === id),
     locations = places.map((p) => [p.id, p.locality + " · " + p.name]);
   const accounts = d.demo && (
     <section>
-      <h3>Local test accounts</h3>
+      <h3>Try a sample account</h3>
       <div className="wrap">
         {names.map((n, i) => (
           <button
@@ -347,41 +380,46 @@ function App() {
     return (
       <main className="login">
         {logo}
-        <img className="rounded-2xl" src="/1-0.webp" />
+        <img className="rounded-2xl" src={asset("1-0.webp")} />
         <h2>Welcome to NearNest</h2>
         <p>Your Neighbourhood. Your People. Your Opportunities.</p>
-        <form onSubmit={submit((v) => send("auth", v))}>
-          <Field
-            name="phone"
-            label="Mobile number (+91)"
-            type="tel"
-            pattern="[6-9][0-9]{9}"
-            readOnly={auth.sent}
-            value={phone}
-          />
-          {auth.sent && (
+        {pages ? (
+          <p>Choose a sample account. Demo data stays in this browser.</p>
+        ) : (
+          <form onSubmit={submit((v) => send("auth", v))}>
             <Field
-              label={
-                "One-time code" + (auth.otp ? " · Local code " + auth.otp : "")
-              }
-              name="code"
-              pattern="[0-9]{6}"
+              name="phone"
+              label="Mobile number (+91)"
+              type="tel"
+              pattern="[6-9][0-9]{9}"
+              readOnly={auth.sent}
+              value={phone}
             />
-          )}
-          {auth.register && (
-            <>
-              <Field name="name" label="Your name" />
-              <Field name="place" label="Society" options={locations} />
-            </>
-          )}
-          <button className="primary" disabled={busy}>
-            {auth.register
-              ? "Create account"
-              : auth.sent
-                ? "Verify code"
-                : "Send code"}
-          </button>
-        </form>
+            {auth.sent && (
+              <Field
+                label={
+                  "One-time code" +
+                  (auth.otp ? " · Local code " + auth.otp : "")
+                }
+                name="code"
+                pattern="[0-9]{6}"
+              />
+            )}
+            {auth.register && (
+              <>
+                <Field name="name" label="Your name" />
+                <Field name="place" label="Society" options={locations} />
+              </>
+            )}
+            <button className="primary" disabled={busy}>
+              {auth.register
+                ? "Create account"
+                : auth.sent
+                  ? "Verify code"
+                  : "Send code"}
+            </button>
+          </form>
+        )}
         {auth.sent && <button onClick={() => stage({})}>Start again</button>}
         {msg}
         {accounts}
@@ -485,7 +523,11 @@ function App() {
             {x.photos.length ? (
               <img src={x.photos[0]} alt="" />
             ) : (
-              <img className="fallback" src={"/2-" + i + ".webp"} alt="" />
+              <img
+                className="fallback"
+                src={asset("2-" + i + ".webp")}
+                alt=""
+              />
             )}
             <span className={"badge b" + i}>
               <Icon size={14} />
@@ -746,6 +788,17 @@ function App() {
         </div>
       </header>
       <main className="shell">
+        {pages && (
+          <div className="demoNote">
+            <strong>Interactive demo</strong> ·{" "}
+            {d.memoryOnly
+              ? "Changes last until reload."
+              : "Changes stay in this browser."}{" "}
+            <button onClick={() => show("Demo accounts")}>
+              Switch account
+            </button>
+          </div>
+        )}
         {!modal && msg}
         {(home || page === "Explore") && (
           <>
@@ -815,7 +868,7 @@ function App() {
                       </small>
                       <ArrowRight size={19} />
                     </div>
-                    <img src={"/2-" + i + ".webp"} />
+                    <img src={asset("2-" + i + ".webp")} />
                   </button>
                 ))}
               </div>
@@ -1165,6 +1218,7 @@ function App() {
               <X size={18} />
             </button>
           </div>
+          {modal === "Demo accounts" && accounts}
           {modal === "Wallet" && wallet}
           {modal === "Location" && (
             <section className="geo">
