@@ -672,9 +672,12 @@ function App() {
           </div>
         </div>
       </div>
+      <div className="line">
+        Minimum withdrawal <strong>{rupees(d.payouts.minimumRupees)}</strong>
+      </div>
       <p>
-        Completed tasks and rentals only. Payments are settled directly.
-        NearNest holds no funds.
+        Withdrawals aren’t available yet. Payments for completed tasks and
+        rentals go directly to you, so they don’t count towards this minimum.
       </p>
       {pending.length > 0 && (
         <>

@@ -77,6 +77,10 @@ try {
   for (let op of ["select", "start", "finish", "reopen"])
     await call(3, op, { item: 2, deal: 6 });
   assert.equal((await call(3)).payments[0].amount, 200);
+  assert.deepEqual((await call(3)).payouts, {
+    minimumRupees: 50,
+    availableRupees: 0,
+  });
   const coords = { lat: 12.9716, lng: 77.5946 };
   await call(1, "locate", { uid: 1, lat: 91, lng: 0 }, 400);
   await call(1, "locate", { uid: 1, ...coords });

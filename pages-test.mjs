@@ -47,6 +47,7 @@ try {
   await page.reload();
   await page.click(".walletLink");
   assert.match(await page.innerText(".wallet"), /135/);
+  assert.match(await page.innerText(".wallet .line"), /Minimum withdrawal\s*₹50/);
   await close();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(350);

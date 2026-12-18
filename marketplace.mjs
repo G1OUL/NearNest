@@ -242,6 +242,8 @@ export function marketplace({ all, run, exec, demo, live, photoUrl }) {
     return {
       ...base,
       me: { ...u, phone: undefined, point: undefined, live: !!u.point },
+      // Direct settlements never accrue a platform payout balance.
+      payouts: { minimumRupees: 50, availableRupees: 0 },
       users,
       listings,
       offers,
