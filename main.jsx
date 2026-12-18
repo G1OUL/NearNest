@@ -486,7 +486,7 @@ function App() {
           <strong>
             {u.name}{" "}
             {u.verified === "Verified" && (
-              <CheckCircle2 className="inline text-violet-600" size={15} />
+              <CheckCircle2 className="inline active" size={15} />
             )}
           </strong>
           <small>
